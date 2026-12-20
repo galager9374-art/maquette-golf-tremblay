@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1411">
+<title>Golf du Parc du Tremblay · Le parc vu du ciel</title>
+<meta name="description" content="Survolez le Golf du Parc du Tremblay à Champigny-sur-Marne : practice de 60 postes, Trackman Range, 9 trous compact et pitch &amp; putt, au cœur d'un parc de 73 ha.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Golf du Parc du Tremblay · Le parc vu du ciel">
+<meta property="og:description" content="Practice 60 postes, Trackman Range, 9 trous compact et pitch &amp; putt au cœur d'un parc de 73 ha, à Champigny-sur-Marne.">
+<meta property="og:image" content="assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="fonts/outfit-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/rendu/oblique/meta.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "GolfCourse",
+  "name": "Golf du Parc du Tremblay",
+  "description": "Golf compact urbain au cœur du Parc du Tremblay (73 ha) : practice de 60 postes dont 30 couverts avec Trackman Range, parcours compact 9 trous et pitch & putt 6 trous. Label Bronze Biodiversité.",
+  "url": "https://www.golf-parc-tremblay.fr/",
+  "telephone": "+33 1 48 83 36 00",
+  "email": "golfduparcdutremblay@vert-marine.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "33 avenue Jack Gourevitch",
+    "postalCode": "94500",
+    "addressLocality": "Champigny-sur-Marne",
+    "addressRegion": "Val-de-Marne",
+    "addressCountry": "FR"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 48.82273, "longitude": 2.48637 },
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Friday","Saturday","Sunday"], "opens": "08:30", "closes": "17:30", "validFrom": "2026-12-01", "validThrough": "2027-01-31" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Thursday", "opens": "12:00", "closes": "17:30", "validFrom": "2026-12-01", "validThrough": "2027-01-31" },
+    { "@type": "OpeningHoursSpecification", "opens": "00:00", "closes": "00:00", "validFrom": "2026-12-25", "validThrough": "2026-12-25" },
+    { "@type": "OpeningHoursSpecification", "opens": "00:00", "closes": "00:00", "validFrom": "2027-01-01", "validThrough": "2027-01-01" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<main>
+<div class="stage" id="carte">
+<div id="viewer" class="viewer" role="region" aria-label="Vue aérienne du golf en 3D : glissez pour vous déplacer, pincez ou utilisez les boutons pour zoomer">
+  <div id="v-oblique" class="v-view is-on"></div>
+  <div id="v-plan" class="v-view"></div>
+  <div id="pins" class="pins"></div>
+</div>
+<video id="intro" class="intro" muted playsinline preload="auto" poster="assets/rendu/arrivee-debut.jpg" aria-hidden="true" tabindex="-1">
+  <source src="assets/rendu/arrivee.webm" type="video/webm">
+  <source src="assets/rendu/arrivee.mp4" type="video/mp4">
+</video>
+<div class="grade" aria-hidden="true"></div>
+
+<!-- Chargement -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-in">
+    <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="54"/><circle class="ring-fg" cx="60" cy="60" r="54"/></svg>
+    <p class="loader-mark">Golf du<br>Parc du Tremblay</p>
+  </div>
+</div>
+
+<!-- En-tête -->
+<header class="top">
+  <button id="view" class="view-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zm0 0v14m6-12v14"/></svg><span id="view-txt">Plan</span></button>
+  <a class="brand" href="https://www.golf-parc-tremblay.fr/" rel="noopener">
+    <span class="brand-name">Golf du Parc du Tremblay</span>
+    <span class="brand-sub">Champigny-sur-Marne</span>
+  </a>
+  <button id="hours" class="pill" type="button" aria-haspopup="dialog">
+    <span class="dot" aria-hidden="true"></span><span id="hours-text">Horaires du jour</span>
+  </button>
+</header>
+
+<!-- Accueil -->
+<section id="hero" class="hero" aria-labelledby="hero-title">
+  <div class="hero-in">
+    <p class="kicker r" style="--i:0">Au cœur du Parc du Tremblay</p>
+    <h1 id="hero-title" class="title">
+      <span class="line"><span style="--i:1">Le golf</span></span>
+      <span class="line"><span style="--i:2">vu du <em>ciel</em></span></span>
+    </h1>
+    <p class="lede r" style="--i:3">L'un des premiers golfs compacts urbains de France, dans un parc de 73 hectares.</p>
+    <button id="explore" class="btn-ghost r" style="--i:4" type="button">
+      Survoler le golf
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+    </button>
+  </div>
+  <p class="hero-foot r" style="--i:5">Label Bronze Biodiversité · Est parisien</p>
+</section>
+
+<button id="skip" class="skip" type="button" hidden>Passer l'intro</button>
+
+<!-- Indication de geste -->
+<div id="hint" class="hint" aria-hidden="true">
+  <svg class="hint-arc" viewBox="0 0 200 60"><path d="M10 50 Q100 -10 190 50"/></svg>
+  <span class="hint-dot"></span>
+  <p class="hint-txt"><span class="hint-touch">Glissez · pincez pour zoomer</span><span class="hint-mouse">Glissez · molette pour zoomer</span></p>
+</div>
+
+<!-- Contrôles carte -->
+<div id="controls" class="controls" role="group" aria-label="Contrôles de la vue">
+  <button type="button" data-act="in" aria-label="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" data-act="out" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button type="button" data-act="replay" aria-label="Revoir l'arrivée à travers les nuages"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+  <button type="button" data-act="home" aria-label="Recentrer sur le golf"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
+</div>
+
+<!-- Fiche -->
+<aside id="sheet" class="sheet" role="dialog" aria-modal="false" aria-labelledby="sheet-title" tabindex="-1" hidden>
+  <div class="sheet-grab" aria-hidden="true"><span></span></div>
+  <div class="sheet-head">
+    <span id="sheet-idx" class="sheet-idx"></span>
+    <div class="sheet-nav">
+      <button type="button" data-nav="-1" aria-label="Espace précédent"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button type="button" data-nav="1" aria-label="Espace suivant"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" data-close aria-label="Fermer la fiche"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div id="sheet-body" class="sheet-body"></div>
+</aside>
+
+<p class="ign">Rendu 3D Bonsite · données © IGN · © OpenStreetMap</p>
+<a id="more" class="more" href="#infos" data-scroll>Infos pratiques <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></a>
+</div><!-- /stage -->
+
+<!-- Actions toujours visibles -->
+<nav class="actions" aria-label="Réserver ou appeler">
+  <a class="btn-book" href="https://www.golf-parc-tremblay.fr/reservationpaiement/" target="_blank" rel="noopener">
+    Réserver
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+  </a>
+  <a class="btn-call" href="tel:+33148833600" aria-label="Appeler le golf au 01 48 83 36 00">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+    Appeler
+  </a>
+</nav>
+<!-- ============ Partie classique ============ -->
+<div class="page" id="infos">
+
+<nav class="pnav" aria-label="Sections du site">
+  <a class="pnav-brand" href="#carte" data-scroll><span>Golf du Parc du Tremblay</span></a>
+  <ul class="pnav-links">
+    <li><a href="#t-jouer" data-scroll>Jouer</a></li>
+    <li><a href="#espaces" data-scroll>Le golf</a></li>
+    <li><a href="#tarifs" data-scroll>Tarifs</a></li>
+    <li><a href="#cours" data-scroll>Cours</a></li>
+    <li><a href="#horaires" data-scroll>Horaires</a></li>
+    <li><a href="#acces" data-scroll>Accès</a></li>
+  </ul>
+  <a class="pnav-cta" href="https://www.golf-parc-tremblay.fr/reservationpaiement/" target="_blank" rel="noopener">Réserver</a>
+</nav>
+
+
+
+<section class="block welcome" aria-labelledby="t-intro">
+  <p class="eyebrow rv">Le golf pour tous</p>
+  <h2 id="t-intro" class="h2 rv">Un vrai golf, <em>à deux pas</em> de Paris</h2>
+  <p class="lead rv">Le Golf du Parc du Tremblay est l'un des premiers golfs compacts urbains de France. Il est installé au cœur du Parc du Tremblay, 73 hectares de sport, de détente et de verdure à Champigny-sur-Marne, dans le Val-de-Marne.</p>
+  <ul class="figures rv">
+    <li><strong>60</strong><span>postes de practice</span></li>
+    <li><strong>30</strong><span>postes couverts Trackman Range</span></li>
+    <li><strong>9 + 6</strong><span>trous : compact et pitch &amp; putt</span></li>
+    <li><strong>73 ha</strong><span>de parc autour du golf</span></li>
+  </ul>
+</section>
+
+<figure class="band">
+  <img src="assets/rendu/vues/panorama.webp" width="2400" height="900" alt="Le Parc du Tremblay vu du ciel : le practice au centre, le parcours compact au nord, le parking au sud" loading="lazy" decoding="async">
+  <figcaption>Rendu 3D réalisé d'après les photos aériennes et le relevé laser de l'IGN</figcaption>
+</figure>
+
+<!-- Trois façons de jouer : grandes rangées image + texte -->
+<section class="block features" aria-labelledby="t-jouer">
+  <p class="eyebrow rv">Jouer</p>
+  <h2 id="t-jouer" class="h2 rv">Trois façons <em>de jouer</em></h2>
+
+  <article class="feature rv">
+    <div class="feature-img"><img src="assets/rendu/vues/practice.webp" width="1200" height="900" alt="Le practice de 250 mètres et ses postes, vus du ciel" loading="lazy" decoding="async"></div>
+    <div class="feature-txt">
+      <p class="feature-n">01</p>
+      <h3>Practice &amp; Trackman Range</h3>
+      <p class="meta">60 postes · 250 m · 30 postes couverts</p>
+      <p>Un practice de 250 mètres pour travailler tout le jeu long. Sur les 30 postes couverts, le Trackman Range suit chaque balle : distance, vitesse et trajectoire s'affichent au poste.</p>
+      <p class="price">40 balles dès 2 €</p>
+      <p class="gain"><strong>Pour votre jeu</strong>Répéter le même geste jusqu'à le rendre régulier, du driver aux fers, sur 250 m : assez long pour voir le vol complet de chaque balle. Sur les postes Trackman, chaque balle est mesurée.</p>
+      <div class="row"><button class="btn-line" type="button" data-goto="practice">Voir sur la vue 3D</button></div>
+    </div>
+  </article>
+
+  <article class="feature feature--rev rv">
+    <div class="feature-img"><img src="assets/rendu/vues/neuf-trous.webp" width="1200" height="900" alt="Le parcours compact 9 trous, ses greens et ses bunkers entre les arbres du parc" loading="lazy" decoding="async"></div>
+    <div class="feature-txt">
+      <p class="feature-n">02</p>
+      <h3>Parcours compact 9 trous</h3>
+      <p class="meta">928 m · par 27 · 1 h 30</p>
+      <p>Neuf trous courts, entre les arbres du parc, pour jouer un vrai parcours en une heure et demie.</p>
+      <p class="price">Dès 9,80 €</p>
+      <p class="gain"><strong>Pour votre jeu</strong>Jouer de vrais coups en situation, du départ au putt, sans y passer la journée. Idéal pour travailler les fers courts et le petit jeu, là où se fait le score.</p>
+      <div class="row"><button class="btn-line" type="button" data-goto="neuf-trous">Voir sur la vue 3D</button></div>
+    </div>
+  </article>
+
+  <article class="feature rv">
+    <div class="feature-img"><img src="assets/rendu/vues/pitch.webp" width="1200" height="900" alt="Le pitch &amp; putt 6 trous, au sud du practice" loading="lazy" decoding="async"></div>
+    <div class="feature-txt">
+      <p class="feature-n">03</p>
+      <h3>Pitch &amp; putt 6 trous</h3>
+      <p class="meta">6 trous · 45 min · en famille</p>
+      <p>Des trous très courts pour découvrir le golf en famille ou entre amis, en trois quarts d'heure.</p>
+      <p class="price">Dès 2 € (jeune) · 13 € (famille)</p>
+      <p class="gain"><strong>Pour votre jeu</strong>Apprendre le dosage et le toucher autour du green en s'amusant : le meilleur premier pas pour les débutants et les enfants.</p>
+      <div class="row"><button class="btn-line" type="button" data-goto="pitch">Voir sur la vue 3D</button></div>
+    </div>
+  </article>
+</section>
+
+<!-- Les espaces : aussi la source des fiches de la vue 3D -->
+<section id="espaces" class="block espaces" aria-labelledby="t-espaces">
+  <p class="eyebrow rv">Sur place</p>
+  <h2 id="t-espaces" class="h2 rv">Les espaces du golf</h2>
+  <div class="cards">
+
+  <article id="accueil" data-lng="2.48637" data-lat="48.82273" data-side="right" data-short="Accueil" data-cta="route">
+    <img class="card-img" src="assets/rendu/vues/accueil.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Accueil &amp; club house</h2>
+    <p class="meta">33 avenue Jack Gourevitch</p>
+    <p>Le point de départ : réservations, boutique et départ vers le practice et les parcours. L'accueil ferme 30 minutes avant le golf.</p>
+    <p class="gain"><strong>Pour votre venue</strong>Tout se règle ici en quelques minutes : réservation, boutique, et vous êtes à deux pas du practice et des départs.</p>
+  </article>
+
+  <article id="practice" data-lng="2.48439" data-lat="48.82257" data-side="left" data-short="Practice" data-cta="book">
+    <img class="card-img" src="assets/rendu/vues/practice.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Practice</h2>
+    <p class="meta">60 postes · 250 m</p>
+    <p>Un practice de 250 mètres pour travailler tout le jeu long, du driver aux fers.</p>
+    <p class="price">40 balles dès 2 €</p>
+    <p class="gain"><strong>Pour votre jeu</strong>Répéter le même geste jusqu'à le rendre régulier, du driver aux fers, sur 250 m : assez long pour voir le vol complet de chaque balle.</p>
+  </article>
+
+  <article id="trackman" data-lng="2.48591" data-lat="48.82290" data-side="left" data-short="Trackman Range" data-cta="book">
+    <img class="card-img" src="assets/rendu/vues/trackman.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Postes couverts &amp; Trackman Range</h2>
+    <p class="meta">30 postes couverts</p>
+    <p>À l'abri, quelle que soit la météo. Le Trackman Range suit chaque balle : distance, vitesse et trajectoire s'affichent au poste.</p>
+    <p class="price">40 balles dès 2 €</p>
+    <p class="gain"><strong>Pour votre jeu</strong>Des chiffres plutôt que des impressions : vous connaissez la vraie distance de chaque club et voyez tout de suite si un réglage améliore la trajectoire.</p>
+  </article>
+
+  <article id="neuf-trous" data-lng="2.48365" data-lat="48.82409" data-side="right" data-short="9 trous compact" data-cta="book">
+    <img class="card-img" src="assets/rendu/vues/neuf-trous.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Parcours compact 9 trous</h2>
+    <p class="meta">928 m · par 27 · 1 h 30</p>
+    <p>Neuf trous courts pour jouer un vrai parcours en une heure et demie, sur l'un des premiers golfs compacts urbains de France.</p>
+    <p class="price">Dès 9,80 €</p>
+    <p class="gain"><strong>Pour votre jeu</strong>Jouer de vrais coups en situation, du départ au putt, sans y passer la journée. Idéal pour travailler les fers courts et le petit jeu, là où se fait le score.</p>
+  </article>
+
+  <article id="pitch" data-lng="2.48350" data-lat="48.82163" data-side="left" data-short="Pitch &amp; putt" data-cta="book">
+    <img class="card-img" src="assets/rendu/vues/pitch.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Pitch &amp; putt 6 trous</h2>
+    <p class="meta">6 trous · 45 min · en famille</p>
+    <p>Des trous très courts pour découvrir le golf en famille ou entre amis, en trois quarts d'heure.</p>
+    <p class="price">Dès 2 € (jeune) · 13 € (famille)</p>
+    <p class="gain"><strong>Pour votre jeu</strong>Apprendre le dosage et le toucher autour du green en s'amusant : le meilleur premier pas pour les débutants et les enfants.</p>
+  </article>
+
+  <article id="approche" data-lng="2.48678" data-lat="48.82310" data-side="right" data-short="Zone d'approche" data-cta="book">
+    <img class="card-img" src="assets/rendu/vues/approche.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Zone d'approche &amp; greens</h2>
+    <p class="meta">Petit jeu</p>
+    <p>Des greens d'entraînement pour travailler approches, chips et putting.</p>
+    <p class="gain"><strong>Pour votre jeu</strong>La majorité des coups d'une partie se jouent près du green. Chips, approches levées et putting : c'est ici qu'on gagne des points.</p>
+  </article>
+
+  <article id="parking" data-lng="2.48670" data-lat="48.82230" data-side="right" data-short="Parking" data-cta="route">
+    <img class="card-img" src="assets/rendu/vues/parking.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+    <h2>Parking</h2>
+    <p class="meta">Accès voiture</p>
+    <p>Le parking est à l'entrée du golf, avenue Jack Gourevitch, à deux pas de l'accueil.</p>
+    <p class="gain"><strong>Pour votre venue</strong>Vous vous garez à quelques pas de l'accueil et partez jouer sac sur l'épaule.</p>
+  </article>
+  </div>
+</section>
+
+<section id="tarifs" class="block split split--media" aria-labelledby="t-tarifs">
+  <div>
+    <p class="eyebrow rv">Tarifs</p>
+    <h2 id="t-tarifs" class="h2 rv">Jouer dès <em>2 €</em></h2>
+    <ul class="prices rv">
+      <li><span>Practice · 40 balles</span><strong>dès 2 €</strong></li>
+      <li><span>Parcours compact 9 trous</span><strong>dès 9,80 €</strong></li>
+      <li><span>Pitch &amp; putt · jeune</span><strong>dès 2 €</strong></li>
+      <li><span>Pitch &amp; putt · famille</span><strong>13 €</strong></li>
+    </ul>
+    <p class="note rv">Forfaits, pass et tarifs complets sur le <a href="https://www.golf-parc-tremblay.fr/" target="_blank" rel="noopener">site du golf</a>.</p>
+    <div class="row rv"><a class="btn-book" href="https://www.golf-parc-tremblay.fr/reservationpaiement/" target="_blank" rel="noopener">Réserver en ligne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+  </div>
+  <figure class="media rv">
+    <img src="assets/rendu/vues/trackman.webp" width="1200" height="900" alt="Les postes couverts du practice et le club house" loading="lazy" decoding="async">
+  </figure>
+</section>
+
+<section id="cours" class="block" aria-labelledby="t-cours">
+  <p class="eyebrow rv">Enseignement</p>
+  <h2 id="t-cours" class="h2 rv">Apprendre avec l'<em>académie</em></h2>
+  <p class="lead rv">Débutant, enfant ou joueur confirmé : l'académie du golf propose plusieurs formules encadrées par les moniteurs.</p>
+  <ul class="tags rv">
+    <li>Découverte</li><li>Cours collectifs</li><li>Stages jeunes</li><li>École de golf</li><li>Carte verte</li><li>Forfaits &amp; pass</li><li>Groupes</li><li>Scolaires</li>
+  </ul>
+  <p class="note rv">Plannings des cours collectifs et inscriptions auprès de l'accueil ou sur le <a href="https://www.golf-parc-tremblay.fr/" target="_blank" rel="noopener">site du golf</a>.</p>
+</section>
+
+<section id="horaires" class="block split" aria-labelledby="t-horaires">
+  <div>
+    <p class="eyebrow rv">Horaires</p>
+    <h2 id="t-horaires" class="h2 rv">Ouvert <em>tous les jours</em></h2>
+    <p class="lead rv">Dès 8 h 30, le jeudi dès 12 h. L'heure de fermeture suit la lumière du jour. L'accueil ferme 30 minutes avant le golf.</p>
+    <p class="note rv">Fermé le 25 décembre et le 1<sup>er</sup> janvier.</p>
+  </div>
+  <table class="hours-table big rv" id="hours-page">
+    <caption>Heures d'ouverture selon le mois</caption>
+    <thead><tr><th scope="col">Mois</th><th scope="col">Tous les jours</th><th scope="col">Jeudi</th></tr></thead>
+    <tbody>
+      <tr data-m="1"><td>Janvier</td><td>8 h 30 – 17 h 30</td><td>12 h – 17 h 30</td></tr>
+      <tr data-m="2"><td>Février</td><td>8 h 30 – 18 h</td><td>12 h – 18 h</td></tr>
+      <tr data-m="3"><td>Mars</td><td>8 h 30 – 19 h</td><td>12 h – 19 h</td></tr>
+      <tr data-m="4"><td>Avril</td><td>8 h 30 – 20 h</td><td>12 h – 20 h</td></tr>
+      <tr data-m="5"><td>Mai</td><td>8 h 30 – 20 h 30</td><td>12 h – 20 h 30</td></tr>
+      <tr data-m="6"><td>Juin</td><td>8 h 30 – 21 h</td><td>12 h – 21 h</td></tr>
+      <tr data-m="7 8"><td>Juillet · août</td><td>8 h 30 – 21 h 30</td><td>12 h – 21 h 30</td></tr>
+      <tr data-m="9"><td>Septembre</td><td>8 h 30 – 20 h 30</td><td>12 h – 20 h 30</td></tr>
+      <tr data-m="10"><td>Octobre</td><td>8 h 30 – 19 h 30</td><td>12 h – 19 h 30</td></tr>
+      <tr data-m="11"><td>Novembre</td><td>8 h 30 – 18 h</td><td>12 h – 18 h</td></tr>
+      <tr data-m="12"><td>Décembre</td><td>8 h 30 – 17 h 30</td><td>12 h – 17 h 30</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="acces" class="block" aria-labelledby="t-acces">
+  <p class="eyebrow rv">Accès &amp; stationnement</p>
+  <h2 id="t-acces" class="h2 rv">Venir au <em>golf</em></h2>
+  <figure class="access-map rv">
+    <img src="assets/rendu/vues/plan.webp" width="1600" height="1125" alt="Plan du golf vu de dessus, avec l'accueil et le parking au sud, le long de l'avenue Jack Gourevitch" loading="lazy" decoding="async">
+    <span class="tag-on-map" data-pin="accueil" style="--u:68.97%;--v:57.73%">Accueil</span>
+    <span class="tag-on-map" data-pin="parking" style="--u:73.45%;--v:70.33%">Parking</span>
+    <figcaption>Plan vu de dessus · nord en haut</figcaption>
+  </figure>
+  <div class="split">
+    <div>
+      <p class="lead rv">33 avenue Jack Gourevitch, 94500 Champigny-sur-Marne, dans le Parc du Tremblay.</p>
+      <div class="row rv">
+        <a class="btn-book" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.82273,2.48637" target="_blank" rel="noopener">Itinéraire <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+        <button class="btn-line" type="button" data-goto="parking">Voir le parking en 3D</button>
+      </div>
+    </div>
+    <dl class="facts rv">
+      <div><dt>Se garer</dt><dd>Parking à l'entrée du golf, avenue Jack Gourevitch, à deux pas de l'accueil.</dd></div>
+      <div><dt>Téléphone</dt><dd><a href="tel:+33148833600">01 48 83 36 00</a></dd></div>
+      <div><dt>E-mail</dt><dd><a href="mailto:golfduparcdutremblay@vert-marine.com">golfduparcdutremblay@vert-marine.com</a></dd></div>
+      <div><dt>Réserver</dt><dd><a href="https://www.golf-parc-tremblay.fr/reservationpaiement/" target="_blank" rel="noopener">Réservation et achat en ligne</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="biodiversite" class="bio" aria-labelledby="t-bio">
+  <img src="assets/rendu/vues/approche.webp" width="1200" height="900" alt="" loading="lazy" decoding="async">
+  <div class="bio-in">
+    <p class="eyebrow rv">Biodiversité</p>
+    <h2 id="t-bio" class="h2 rv">Label <em>Bronze</em> biodiversité</h2>
+    <p class="lead rv">Le golf suit le programme Golf pour la biodiversité et a obtenu le label Bronze : un golf vert au sens propre, au milieu des arbres du parc.</p>
+  </div>
+</section>
+
+<section class="cta" aria-labelledby="t-cta">
+  <p class="eyebrow">Réservation</p>
+  <h2 id="t-cta" class="h2">Votre prochain départ, <em>à deux pas</em></h2>
+  <p class="lead">Practice, parcours compact ou pitch &amp; putt : réservez en ligne ou appelez l'accueil.</p>
+  <div class="row">
+    <a class="btn-book" href="https://www.golf-parc-tremblay.fr/reservationpaiement/" target="_blank" rel="noopener">Réserver en ligne <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+    <a class="btn-line" href="tel:+33148833600">01 48 83 36 00</a>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div>
+      <p class="foot-name">Golf du Parc du Tremblay</p>
+      <p>Golf compact urbain au cœur d'un parc de 73 hectares, à Champigny-sur-Marne.</p>
+    </div>
+    <div>
+      <p class="foot-h">Adresse</p>
+      <p>33 avenue Jack Gourevitch<br>94500 Champigny-sur-Marne</p>
+    </div>
+    <div>
+      <p class="foot-h">Contact</p>
+      <p><a href="tel:+33148833600">01 48 83 36 00</a><br><a href="mailto:golfduparcdutremblay@vert-marine.com">E-mail de l'accueil</a></p>
+    </div>
+    <div>
+      <p class="foot-h">Horaires</p>
+      <p>Tous les jours dès 8 h 30<br>Le jeudi dès 12 h</p>
+    </div>
+  </div>
+  <div class="foot-legal">
+    <p>Images : rendus 3D réalisés par Bonsite d'après les photos aériennes, les bâtiments et le relevé laser HD © IGN (Licence Ouverte Etalab) et les contours du golf © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> ; arbres 3D Poly Haven (CC0). Ce ne sont pas des photographies. Informations issues du <a href="https://www.golf-parc-tremblay.fr/" target="_blank" rel="noopener">site officiel du golf</a>.</p>
+    <p>Maquette proposée par Bonsite au Golf du Parc du Tremblay.</p>
+  </div>
+</footer>
+</div><!-- /page -->
+</main>
+
+<template id="tpl-hours">
+  <h2 id="sheet-title">Horaires &amp; accès</h2>
+  <p class="meta" data-today></p>
+  <p>Ouvert tous les jours dès 8 h 30, le jeudi dès 12 h. L'accueil ferme 30 minutes avant le golf. Fermé le 25 décembre et le 1<sup>er</sup> janvier.</p>
+  <table class="hours-table">
+    <caption>Heure de fermeture selon le mois</caption>
+    <tbody data-months></tbody>
+  </table>
+  <p class="addr">33 avenue Jack Gourevitch<br>94500 Champigny-sur-Marne<br><a href="tel:+33148833600">01 48 83 36 00</a></p>
+  <div class="sheet-cta">
+    <a class="btn-book" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.82273,2.48637" target="_blank" rel="noopener">Itinéraire <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+  </div>
+</template>
+
+<script src="js/data.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
