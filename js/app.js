@@ -23,9 +23,11 @@
   function homeZoom() { return innerWidth / innerHeight > 1 ? 1.32 : 1; }
   const viewerEl = $('#viewer'), pinsEl = $('#pins');
   let pinsUV = null;
+  // téléphone : la carte peut descendre jusqu'à passer au-dessus de la barre Réserver / Infos pratiques
+  const mapPad = () => (WIDE.matches ? [0, 0] : [64, 170]);
   const views = {
-    oblique: RenderViewer.create($('#v-oblique'), { base: 'assets/rendu/oblique', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom }),
-    plan: RenderViewer.create($('#v-plan'), { base: 'assets/rendu/plan', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom })
+    oblique: RenderViewer.create($('#v-oblique'), { base: 'assets/rendu/oblique', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom, pad: mapPad }),
+    plan: RenderViewer.create($('#v-plan'), { base: 'assets/rendu/plan', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom, pad: mapPad })
   };
   let viewName = 'oblique';
   window.__golfViews = views;   // inspection (outils de développement)
@@ -138,7 +140,8 @@
     if (on !== labelsOn) { labelsOn = on; body.classList.toggle('show-labels', on); }
     // poignée tactile : quand l'image tient en hauteur, un glissement vertical fait défiler la page
     const fitsH = v.scale * 4320 <= v.size.h + 1;
-    v.canvas.style.touchAction = fitsH && v.atMin() ? 'pan-y' : 'none';
+    // au doigt, la carte se déplace librement ; on passe au site par le bouton Infos pratiques
+    v.canvas.style.touchAction = WIDE.matches && fitsH && v.atMin() ? 'pan-y' : 'none';
     if (!pinsUV) return;
     const { w, h } = v.size;
     spaces.forEach(s => {

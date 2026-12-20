@@ -545,3 +545,8 @@ html:not(.js) .viewer,html:not(.js) .controls,html:not(.js) .hint{display:none}
 /* informations encore à confirmer auprès du golf */
 .confirm{display:inline-block;align-self:flex-start;font-size:13px!important;padding:4px 10px;border-radius:99px;border:1px dashed rgba(29,42,34,.3);color:var(--ink-2,#4d5a50)!important}
 .sheet-body .confirm{border-color:rgba(241,236,224,.3);color:var(--mute)!important}
+
+/* téléphone : pas de boutons de carte, on se déplace librement au doigt */
+@media (max-width:899px) and (not ((orientation:landscape) and (max-height:540px))){
+  .controls{display:none!important}
+}
