@@ -528,3 +528,17 @@ html:not(.js) .viewer,html:not(.js) .controls,html:not(.js) .hint{display:none}
 .actions{transition:opacity .4s var(--ease),transform .4s var(--ease),visibility .4s}
 .page .on-map{color:var(--green)}
 .page .feature-img{background:var(--paper-2)}
+
+/* jamais de carte seule sur sa ligne : la dernière, si elle est orpheline, prend toute la largeur en format horizontal */
+@media (min-width:700px) and (max-width:999px){
+  .page .cards article:last-child:nth-child(2n+1){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:0;align-content:start}
+  .page .cards article:last-child:nth-child(2n+1) .card-img{grid-row:1/span 9;height:0;min-height:100%;aspect-ratio:auto;align-self:stretch}
+  .page .cards article:last-child:nth-child(2n+1)>:not(.card-img){grid-column:2}
+  .page .cards article:last-child>.gain + .on-map,.page .cards article:last-child>:last-child{margin-bottom:24px}
+}
+@media (min-width:1000px){
+  .page .cards article:last-child:nth-child(3n+1){grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;column-gap:0;align-content:start}
+  .page .cards article:last-child:nth-child(3n+1) .card-img{grid-row:1/span 9;height:0;min-height:100%;aspect-ratio:auto;align-self:stretch}
+  .page .cards article:last-child:nth-child(3n+1)>:not(.card-img){grid-column:2}
+  .page .cards article:last-child>.gain + .on-map,.page .cards article:last-child>:last-child{margin-bottom:24px}
+}
