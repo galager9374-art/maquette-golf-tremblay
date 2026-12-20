@@ -550,3 +550,7 @@ html:not(.js) .viewer,html:not(.js) .controls,html:not(.js) .hint{display:none}
 @media (max-width:899px) and (not ((orientation:landscape) and (max-height:540px))){
   .controls{display:none!important}
 }
+/* clic sur « Survoler » : petite attente visible pendant que la vidéo se charge */
+.is-starting #explore{pointer-events:none;opacity:.7}
+.is-starting #explore svg{animation:nudge .9s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}

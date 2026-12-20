@@ -70,10 +70,18 @@
   function explore() {
     if (state !== 'hero' || !ready) return;
     state = 'flying';
-    body.classList.add('is-flying');
-    if (RM.matches) return land();
-    skipBtn.hidden = false;
-    skipBtn.focus({ preventScroll: true });
+    if (RM.matches) { body.classList.add('is-flying'); return land(); }
+    // l'accueil reste affiché tant que la vidéo n'a pas vraiment démarré (téléphone : chargement à la demande)
+    body.classList.add('is-starting');
+    const go = () => {
+      if (state !== 'flying') return;
+      body.classList.remove('is-starting');
+      body.classList.add('is-flying');
+      skipBtn.hidden = false;
+      skipBtn.focus({ preventScroll: true });
+    };
+    video.addEventListener('playing', go, { once: true });
+    setTimeout(() => { if (state === 'flying' && video.currentTime === 0 && video.paused) land(); }, 8000);
     video.currentTime = 0;
     const p = video.play();
     if (p && p.catch) p.catch(() => land());
@@ -88,6 +96,8 @@
     if (state === 'map') return;
     state = 'map';
     skipBtn.hidden = true;
+    body.classList.remove('is-starting');
+    body.classList.add('is-flying');
     // même cadrage que la dernière image de la vidéo, puis léger rapprochement pendant que les nuages se dissipent
     views.oblique.full(0);
     views.oblique.home(dur(2200));
