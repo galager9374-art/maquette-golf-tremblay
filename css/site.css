@@ -554,3 +554,65 @@ html:not(.js) .viewer,html:not(.js) .controls,html:not(.js) .hint{display:none}
 .is-starting #explore{pointer-events:none;opacity:.7}
 .is-starting #explore svg{animation:nudge .9s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateX(5px)}}
+
+/* ---------- Trous du parcours compact ---------- */
+.traces{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.traces path,.traces circle,.traces ellipse{vector-effect:non-scaling-stroke}
+.t-halo{fill:none;stroke:rgba(13,20,17,.5);stroke-width:5}
+.t-line{fill:none;stroke:var(--cream);stroke-width:2.2}
+.t-halo,.t-line{stroke-dasharray:1;animation:trace 1.1s var(--ease) var(--d,0ms) both}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.t-flag{animation:flag .5s var(--ease) calc(var(--d,0ms) + .8s) both}
+@keyframes flag{from{opacity:0}}
+.t-flag circle{fill:var(--cream);stroke:rgba(13,20,17,.6);stroke-width:1.5}
+.t-flag path{stroke:var(--cream);stroke-width:1.8;fill:none}
+.t-flag .t-cloth{fill:#d9573f;stroke:none}
+.trace{transition:opacity .4s var(--ease)}
+.hole-open .trace:not(.is-active){opacity:.35}
+.trace.is-active .t-line{stroke:var(--fair);stroke-width:3.4}
+.trace.is-active .t-halo{stroke-width:7}
+.t-ball ellipse{fill:rgba(13,20,17,.5)}
+.t-ball circle{fill:#fff;stroke:rgba(13,20,17,.55);stroke-width:1}
+.pin--hole{width:44px;height:44px;z-index:1}
+.pin--hole .pin-dot{display:grid;place-items:center;width:26px;height:26px;background:var(--cream);border:0;color:var(--fair-ink);
+  font:500 13px/1 "Outfit",sans-serif;box-shadow:0 0 0 2px rgba(13,20,17,.55),0 5px 14px rgba(0,0,0,.4)}
+.pin--hole .pin-dot::after{content:none}
+.pin--hole.is-active{z-index:2}
+.pin--hole.is-active .pin-dot{background:var(--fair);transform:scale(1.2)}
+.pin--hole .pin-label{left:calc(100% - 4px)}
+.pin--hole.pin--left .pin-label{left:auto;right:calc(100% - 4px)}
+.show-labels .pin--hole:not(:hover):not(:focus-visible):not(.is-active) .pin-label{opacity:0}
+.show-holes .pin--hole:not(:hover):not(:focus-visible):not(.is-active) .pin-label{opacity:1;transform:translate(0,-50%)}
+.hole-open .pin:not(.is-active) .pin-label{opacity:0!important}
+.hole-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hole-facts div{padding:10px 0}
+.hole-facts dt{font-size:12px;color:var(--mute)}
+.hole-facts dd{margin:2px 0 0;font:500 21px/1.1 "Outfit",sans-serif;color:var(--fair)}
+.sheet-body .hole-src{margin:14px 0 0;font-size:11.5px;color:var(--mute)}
+.hole-nav{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:2px 0 14px}
+.hole-nav button{min-height:44px;border-radius:12px;border:1px solid var(--line);font:500 14px/1 "Outfit",sans-serif;transition:background .25s}
+.hole-nav button:hover{background:rgba(241,236,224,.1)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.holes-table td,.holes-table th{font-variant-numeric:tabular-nums}
+.holes-table tfoot td{font-weight:600}
+.hole-see{min-height:44px;padding:0 6px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media (max-width:899px) and (orientation:portrait){.pin--hole.is-active .pin-label{display:none}}
+@media (prefers-reduced-motion:reduce){.t-halo,.t-line,.t-flag{animation:none}}
+
+/* ---------- Practice : cibles ---------- */
+.range{transition:opacity .4s var(--ease)}
+.hole-open .range{opacity:.3}
+.hole-facts small{font-size:12px;color:var(--mute)}
+
+/* ---------- Photos réelles (Wikimedia Commons) : crédit posé sur la photo ---------- */
+.cards article,.feature-img,.media{position:relative}
+.photo-credit{position:absolute;z-index:2;left:8px;top:8px;max-width:calc(100% - 16px);margin:0 !important;padding:4px 8px;border-radius:6px;
+  background:rgba(13,20,17,.66);color:#f1ece0 !important;font:500 10.5px/1.3 "Inter Tight",system-ui,sans-serif;text-decoration:none}
+.photo-credit:hover{background:rgba(13,20,17,.88);text-decoration:underline}
+.bio>.photo-credit{z-index:3;left:auto;right:10px;top:10px}
+.sheet-body .card-img{border:0;border-radius:12px;margin:2px 0 6px;aspect-ratio:16/9}
+.sheet-body .photo-credit{position:static;display:inline-block;margin:0 0 8px !important;padding:0;background:none;color:rgba(241,236,224,.62) !important}
+@media (max-width:899px) and (orientation:portrait){.sheet-body .card-img{aspect-ratio:2/1}}
+.page .cards article .photo-credit{grid-column:1 !important;grid-row:1}
+.range .r-target{stroke:rgba(255,255,255,.8);stroke-width:1.4;fill:rgba(255,255,255,.12)}
+.card-img[src*="putting"],.card-img[src*="accueil"]{object-position:50% 85%}

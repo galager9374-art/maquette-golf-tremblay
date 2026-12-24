@@ -17,17 +17,27 @@
     short: el.dataset.short, side: el.dataset.side || 'right', cta: el.dataset.cta
   }));
 
+  /* ---------- Trous du parcours compact (lus dans le tableau HTML) ---------- */
+  const holes = [...document.querySelectorAll('#trous tr[data-hole]')].map(el => ({
+    el, n: +el.dataset.hole, m: +el.dataset.m, par: +el.dataset.par, si: +el.dataset.si, note: el.dataset.note || ''
+  }));
+
   /* ---------- Vues pré-rendues ---------- */
-  // grand écran : accueil 30 % plus serré que l'image entière, pour glisser librement dans tous les sens ;
+  // grand écran : accueil 15 % plus serré que l'image entière, pour glisser librement dans tous les sens ;
   // téléphone en portrait : l'image entière déborde déjà largement sur les côtés
-  function homeZoom() { return innerWidth / innerHeight > 1 ? 1.32 : 1; }
+  function homeZoom() { return innerWidth / innerHeight > 1 ? 1.15 : 1; }
+  // grand écran : centré sur les espaces et les 9 trous, tous visibles d'emblée
+  const homeU = () => (innerWidth / innerHeight > 1 ? .61 : .5);
   const viewerEl = $('#viewer'), pinsEl = $('#pins');
   let pinsUV = null;
   // téléphone : la carte peut descendre jusqu'à passer au-dessus de la barre Réserver / Infos pratiques
-  const mapPad = () => (WIDE.matches ? [0, 0] : [64, 170]);
+  // (et plus haut encore quand une fiche ouverte cache le bas de l'écran)
+  const sheetUp = () => !WIDE.matches && body.classList.contains('sheet-open');
+  const mapPad = () => (WIDE.matches ? [0, 0] : [64, sheetUp() ? Math.max(170, innerHeight - sheet.offsetTop) : 170]);
+  const mapMin = () => (sheetUp() && body.classList.contains('hole-open') ? .7 : 1);
   const views = {
-    oblique: RenderViewer.create($('#v-oblique'), { base: 'assets/rendu/oblique', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom, pad: mapPad }),
-    plan: RenderViewer.create($('#v-plan'), { base: 'assets/rendu/plan', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom, pad: mapPad })
+    oblique: RenderViewer.create($('#v-oblique'), { base: 'assets/rendu/oblique', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom, homeU, pad: mapPad, minK: mapMin }),
+    plan: RenderViewer.create($('#v-plan'), { base: 'assets/rendu/plan', onChange: v => v === views[viewName] && placePins(), reducedMotion: () => RM.matches, homeZoom, homeU, pad: mapPad, minK: mapMin })
   };
   let viewName = 'oblique';
   window.__golfViews = views;   // inspection (outils de développement)
@@ -48,8 +58,10 @@
   });
   document.fonts.ready.then(() => setP(0.3));
   const pinsReady = fetch('assets/rendu/pins.json').then(r => r.json()).then(p => (pinsUV = p)).catch(() => null);
+  let holesUV = null;
+  const holesReady = fetch('assets/rendu/trous.json').then(r => r.json()).then(p => (holesUV = p)).catch(() => null);
   views.oblique.ready.then(() => setP(0.45));
-  Promise.all([views.oblique.preload().then(() => setP(0.75)), videoReady.then(() => setP(0.9)), pinsReady])
+  Promise.all([views.oblique.preload().then(() => setP(0.75)), videoReady.then(() => setP(0.9)), pinsReady, holesReady])
     .then(() => setTimeout(reveal, Math.max(300, 900 - (performance.now() - t0))));
   setTimeout(reveal, 9000);
 
@@ -130,6 +142,7 @@
   function addPins() {
     if (pinsEl.childElementCount) return;
     spaces.forEach((s, k) => {
+      if (s.id === 'neuf-trous' && holesUV) return;   // les 9 pastilles numérotées la remplacent
       const b = document.createElement('button');
       b.type = 'button';
       b.className = `pin pin--${s.side}`;
@@ -140,7 +153,147 @@
       s.pin = b;
       pinsEl.append(b);
     });
+    addHoles();
     placePins();
+  }
+
+  /* ---------- Trous : tracé du départ au green, pastille numérotée au départ ---------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  let targets = [], traces = null, ball = null, ballT = null, hole = -1;
+  function addHoles() {
+    if (!holesUV) return;
+    traces = document.createElementNS(NS, 'svg');
+    traces.setAttribute('class', 'traces');
+    traces.setAttribute('aria-hidden', 'true');
+    pinsEl.prepend(traces);
+    holes.forEach((h, k) => {
+      const g = h.g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'trace');
+      g.style.setProperty('--d', `${400 + k * 110}ms`);
+      g.innerHTML = '<path class="t-halo" pathLength="1"/><path class="t-line" pathLength="1"/><g class="t-flag"><circle r="4"/><path d="M0 0V-20"/><path class="t-cloth" d="M0-20 12-16 0-12Z"/></g>';
+      traces.append(g);
+      const b = h.pin = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pin pin--right pin--hole';
+      b.style.setProperty('--d', `${400 + k * 110}ms`);
+      b.setAttribute('aria-label', `Trou ${h.n}, par ${h.par}, ${h.m} mètres`);
+      b.innerHTML = `<span class="pin-dot" aria-hidden="true">${h.n}</span><span class="pin-label" aria-hidden="true">Par ${h.par} · ${h.m} m</span>`;
+      b.addEventListener('click', e => { e.stopPropagation(); openHole(k); });
+      pinsEl.append(b);
+    });
+    ball = document.createElementNS(NS, 'g');
+    ball.setAttribute('class', 't-ball');
+    ball.innerHTML = '<ellipse rx="5" ry="3"/><circle r="5.5"/>';
+    traces.append(ball);
+    // practice : cibles relevées sur la photo aérienne
+    const rg = document.createElementNS(NS, 'g');
+    rg.setAttribute('class', 'range');
+    targets = holesUV.cibles.plan.map(() => {
+      const c = document.createElementNS(NS, 'path');
+      c.setAttribute('class', 'r-target');
+      rg.append(c);
+      return c;
+    });
+    traces.prepend(rg);
+  }
+  function placeHoles(v, w, h) {
+    if (!traces) return;
+    body.classList.toggle('show-holes', v.scale >= v.minScale * (WIDE.matches ? 2 : 1.6));
+    targets.forEach((c, i) => c.setAttribute('d', 'M' + holesUV.cibles[viewName][i].map(q => { const p = v.project(q[0], q[1]); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join('L') + 'Z'));
+    holes.forEach((o, k) => {
+      const pts = holesUV[viewName][o.n].map(p => v.project(p[0], p[1]));
+      const d = 'M' + pts.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L');
+      o.g.children[0].setAttribute('d', d);
+      o.g.children[1].setAttribute('d', d);
+      const a = pts[0], z = pts[pts.length - 1];
+      o.g.children[2].setAttribute('transform', `translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})`);
+      o.pin.hidden = a.x < -40 || a.y < -40 || a.x > w + 40 || a.y > h + 40;
+      o.pin.style.transform = `translate3d(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      // étiquette du côté opposé au trou, pour ne pas cacher le tracé
+      o.pin.classList.toggle('pin--left', z.x > a.x);
+      o.pin.classList.toggle('pin--right', z.x <= a.x);
+      if (k !== hole) return;
+      ball.style.display = ballT === null ? 'none' : '';
+      if (ballT === null) return;
+      const f = ballT * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), r = f - i;
+      const x = pts[i].x + (pts[i + 1].x - pts[i].x) * r, y = pts[i].y + (pts[i + 1].y - pts[i].y) * r;
+      const lift = Math.hypot(z.x - a.x, z.y - a.y) * .7 * ballT * (1 - ballT);
+      ball.children[0].setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      ball.children[1].setAttribute('transform', `translate(${x.toFixed(1)} ${(y - lift).toFixed(1)})`);
+    });
+    if (hole < 0) ball.style.display = 'none';
+  }
+  // zone de l'écran laissée libre par l'en-tête et la fiche
+  function freeBox() {
+    return WIDE.matches ? [130, 170, 130, sheet.offsetWidth + 150]
+      : [100, 60, innerHeight - sheet.offsetTop + 40, 60];
+  }
+  function frameHole(ms) {
+    if (hole < 0 || !holesUV) return;
+    stopFlight();
+    view().frame(holesUV[viewName][holes[hole].n], { box: freeBox(), max: .85, ms: dur(ms) });
+  }
+  function stopFlight() {
+    if (ballT === null) return;
+    ballT = null;
+    view().redraw();
+  }
+  function flyHole() {
+    if (hole < 0 || !holesUV || RM.matches) return;
+    const pts = holesUV[viewName][holes[hole].n], v = view(), b = freeBox();
+    const sc = Math.min(Math.max(v.scale * 1.7, .5), .85);
+    ballT = 0;
+    v.glide(pts[0], pts[pts.length - 1], sc, {
+      offset: [(b[3] - b[1]) / 2, (b[0] - b[2]) / 2], ms: 2600 + holes[hole].m * 14,
+      // la balle part un peu après la caméra et se pose avant elle
+      step: t => { ballT = Math.min(1, Math.max(0, (t - .12) / .72)); },
+      done: () => setTimeout(() => frameHole(1200), 700)
+    });
+  }
+  viewerEl.addEventListener('v-interact', stopFlight);
+  function clearHole() {
+    if (hole < 0) return;
+    stopFlight();
+    holes[hole].pin && holes[hole].pin.classList.remove('is-active');
+    holes[hole].g && holes[hole].g.classList.remove('is-active');
+    hole = -1;
+    body.classList.remove('hole-open');
+  }
+  function openHole(k) {
+    k = (k + holes.length) % holes.length;
+    clearHole();
+    spaces.forEach(x => x.pin && x.pin.classList.remove('is-active'));
+    current = -1; hole = k;
+    const h = holes[k];
+    if (h.pin) { h.pin.classList.add('is-active'); h.g.classList.add('is-active'); traces.insertBefore(h.g, ball); }
+    body.classList.add('hole-open');
+    sheetIdx.textContent = `${pad2(h.n)} / ${pad2(holes.length)}`;
+    navLabels('Trou précédent', 'Trou suivant');
+    sheetBody.innerHTML = `<h2 id="sheet-title">Trou ${h.n}</h2>
+      <dl class="hole-facts"><div><dt>Par</dt><dd>${h.par}</dd></div><div><dt>Longueur</dt><dd>${h.m} m</dd></div><div><dt>Difficulté</dt><dd>${h.si === 1 ? '1er' : h.si + 'e'} <small>sur 9</small></dd></div></dl>
+      <p>${h.note}</p>
+      <div class="sheet-cta"></div>
+      <p class="hole-src">Longueur depuis les départs jaunes et difficulté : carte de score officielle. Tracé © OpenStreetMap, vérifié sur photo aérienne ; le drapeau change de place sur le green.</p>`;
+    const cta = sheetBody.querySelector('.sheet-cta');
+    if (!RM.matches) {
+      const fly = document.createElement('button');
+      fly.type = 'button'; fly.className = 'btn-book'; fly.textContent = 'Survoler le trou';
+      fly.addEventListener('click', flyHole);
+      cta.append(fly);
+    }
+    const all = document.createElement('button');
+    all.type = 'button'; all.className = 'btn-line'; all.textContent = 'Le parcours';
+    all.addEventListener('click', () => openSpace(spaces.findIndex(s => s.id === 'neuf-trous')));
+    cta.append(all);
+    sheetBody.scrollTop = 0;
+    openSheet();
+    requestAnimationFrame(() => frameHole(1100));
+  }
+  function navLabels(prev, next) {
+    sheet.querySelectorAll('[data-nav]').forEach(b => {
+      b.hidden = false;
+      b.setAttribute('aria-label', b.dataset.nav === '1' ? next : prev);
+    });
   }
   let labelsOn = null;
   function placePins() {
@@ -163,6 +316,7 @@
       s.pin.hidden = out;
       s.pin.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
     });
+    placeHoles(v, w, h);
   }
 
   /* ---------- Fiche ---------- */
@@ -208,18 +362,35 @@
   function openSpace(k) {
     k = (k + spaces.length) % spaces.length;
     const s = spaces[k];
+    clearHole();
+    navLabels('Espace précédent', 'Espace suivant');
     spaces.forEach(x => x.pin && x.pin.classList.toggle('is-active', x === s));
     current = k;
     sheetIdx.textContent = `${pad2(k + 1)} / ${pad2(spaces.length)}`;
     sheet.querySelector('.sheet-nav').hidden = false;
-    sheetBody.replaceChildren(...[...s.el.children].filter(c => !c.classList.contains('on-map') && !c.classList.contains('card-img')).map(c => c.cloneNode(true)));
+    sheetBody.replaceChildren(...[...s.el.children].filter(c => !c.classList.contains('on-map')).map(c => c.cloneNode(true)));
     sheetBody.querySelector('h2').id = 'sheet-title';
+    if (s.id === 'neuf-trous') {
+      const nav = document.createElement('div');
+      nav.className = 'hole-nav';
+      nav.setAttribute('role', 'group');
+      nav.setAttribute('aria-label', 'Choisir un trou');
+      holes.forEach((h, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = h.n;
+        b.setAttribute('aria-label', `Trou ${h.n}, ${h.m} mètres`);
+        b.addEventListener('click', () => openHole(i));
+        nav.append(b);
+      });
+      sheetBody.append(nav);
+    }
     sheetBody.append(ctaFor(s));
     sheetBody.scrollTop = 0;
     openSheet();
     requestAnimationFrame(() => focusSpace(s, WIDE.matches ? 2 : 1.7));
   }
   function openHours() {
+    clearHole();
     spaces.forEach(x => x.pin && x.pin.classList.remove('is-active'));
     current = -1;
     sheetIdx.textContent = 'INFOS';
@@ -240,9 +411,12 @@
   }
   function closeSheet() {
     if (!sheet.classList.contains('is-open')) return;
+    const wasHole = hole >= 0;
+    clearHole();
     sheet.classList.remove('is-open');
     sheet.inert = true;
     body.classList.remove('sheet-open');
+    if (!WIDE.matches && (wasHole || current >= 0)) view().settle(dur(500));
     sheet.querySelectorAll('[data-nav]').forEach(b => (b.hidden = false));
     spaces.forEach(x => x.pin && x.pin.classList.remove('is-active'));
     current = -1;
@@ -250,7 +424,8 @@
   }
   sheet.addEventListener('click', e => {
     const nav = e.target.closest('[data-nav]');
-    if (nav && current >= 0) openSpace(current + Number(nav.dataset.nav));
+    if (nav && hole >= 0) openHole(hole + Number(nav.dataset.nav));
+    else if (nav && current >= 0) openSpace(current + Number(nav.dataset.nav));
     if (e.target.closest('[data-close]')) closeSheet();
   });
   $('#hours').addEventListener('click', openHours);
@@ -282,6 +457,7 @@
   function setView(plan) {
     const next = plan ? 'plan' : 'oblique';
     if (next === viewName) return;
+    stopFlight();
     viewName = next;
     viewBtn.setAttribute('aria-pressed', plan);
     viewTxt.textContent = plan ? 'Vue 3D' : 'Plan';
@@ -290,6 +466,7 @@
     $('#v-oblique').classList.toggle('is-on', !plan);
     $('#v-plan').classList.toggle('is-on', plan);
     view().home(0);
+    if (hole >= 0) frameHole(0);
     if (current >= 0) focusSpace(spaces[current], WIDE.matches ? 2 : 1.7);
     placePins();
   }
@@ -366,12 +543,13 @@
   /* ---------- Clavier ---------- */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (state === 'flying') skip(); else closeSheet(); }
-    if (current >= 0 && sheet.contains(document.activeElement) && !e.target.closest('a,button')) {
-      if (e.key === 'ArrowRight') openSpace(current + 1);
-      if (e.key === 'ArrowLeft') openSpace(current - 1);
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (step && sheet.contains(document.activeElement) && !e.target.closest('a,button')) {
+      if (hole >= 0) openHole(hole + step);
+      else if (current >= 0) openSpace(current + step);
     }
   });
-  WIDE.addEventListener('change', () => { placePins(); if (current >= 0) openSpace(current); });
+  WIDE.addEventListener('change', () => { placePins(); if (hole >= 0) openHole(hole); else if (current >= 0) openSpace(current); });
 
   /* ---------- Partie classique sous la vue ---------- */
   const stage = $('#carte');
@@ -380,11 +558,13 @@
   // Revenir à la vue et ouvrir la fiche d'un espace (l'arrivée est jouée d'abord si besoin)
   function showOnMap(id) {
     const k = spaces.findIndex(s => s.id === id);
-    if (k < 0) return;
+    if (k >= 0) goMap(() => openSpace(k));
+  }
+  function goMap(open) {
     scrollToEl(stage);
     const go = () => {
       if (state === 'hero') { state = 'flying'; body.classList.add('is-flying'); land(); }
-      if (state === 'map') openSpace(k);
+      if (state === 'map') open();
     };
     if (window.scrollY < 4) go(); else setTimeout(go, RM.matches ? 0 : 650);
   }
@@ -396,6 +576,7 @@
     b.addEventListener('click', () => showOnMap(s.id));
     s.el.append(b);
   });
+  holes.forEach((h, k) => h.el.querySelector('button').addEventListener('click', () => goMap(() => openHole(k))));
   document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showOnMap(b.dataset.goto)));
   document.querySelectorAll('[data-scroll]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); closeSheet(); scrollToEl($(a.getAttribute('href'))); }));
 

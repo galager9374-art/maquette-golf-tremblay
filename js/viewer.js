@@ -6,7 +6,7 @@ window.RenderViewer = (() => {
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
   const easeInOut = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  function create(el, { base, onChange, reducedMotion, homeZoom = () => 1, pad = () => [0, 0] }) {
+  function create(el, { base, onChange, reducedMotion, homeZoom = () => 1, homeU = () => .5, pad = () => [0, 0], minK = () => 1 }) {
     const canvas = document.createElement('canvas');
     canvas.className = 'v-canvas';
     el.append(canvas);
@@ -20,14 +20,14 @@ window.RenderViewer = (() => {
     const queue = [];
 
     const minScale = () => Math.max(cw / W, ch / H);
-    const maxScale = () => Math.max(minScale() * 6, 1.6 / dpr);
+    const maxScale = () => Math.max(minScale() * 2, .85);
     // vue d'accueil un peu plus serrée que l'image entière : on peut se promener librement dès l'arrivée
     const homeScale = () => minScale() * homeZoom();
 
     function constrain() {
-      s = clamp(s, minScale(), maxScale());
+      s = clamp(s, minScale() * minK(), maxScale());
       const hw = cw / 2 / s, hh = ch / 2 / s;
-      cx = clamp(cx, hw, W - hw);
+      cx = hw <= W - hw ? clamp(cx, hw, W - hw) : W / 2;
       // marge haute/basse (px écran) : le bas de l'image peut remonter au-dessus des boutons fixes
       const [pt, pb] = pad(), lo = hh - pt / s, hi = H - hh + pb / s;
       cy = lo <= hi ? clamp(cy, lo, hi) : (lo + hi) / 2;
@@ -114,6 +114,7 @@ window.RenderViewer = (() => {
         cy = anim.y0 + (anim.y1 - anim.y0) * e;
         constrain();
         dirty = true;
+        anim.step && anim.step(t);
         if (t >= 1) { const cb = anim.done; anim = null; cb && cb(); }
       } else if (inertia && !drag) {
         cx -= inertia.vx / s; cy -= inertia.vy / s;
@@ -126,7 +127,7 @@ window.RenderViewer = (() => {
     }
 
     function animateTo(x, y, sc, ms = 900, done) {
-      const s1 = clamp(sc, minScale(), maxScale());
+      const s1 = clamp(sc, minScale() * minK(), maxScale());
       // centre final ramené dans les limites pour l'échelle d'arrivée
       const hw = cw / 2 / s1, hh = ch / 2 / s1;
       const [pt, pb] = pad();
@@ -153,7 +154,7 @@ window.RenderViewer = (() => {
       anim = null; inertia = null;
       drag = { moved: 0, t: performance.now(), vx: 0, vy: 0, d0: null, s0: s };
       if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.d0 = Math.hypot(a.x - b.x, a.y - b.y); drag.s0 = s; }
-      el.dispatchEvent(new CustomEvent('v-interact'));
+      el.dispatchEvent(new CustomEvent('v-interact', { bubbles: true }));
     });
     canvas.addEventListener('pointermove', e => {
       const p = pts.get(e.pointerId);
@@ -187,7 +188,7 @@ window.RenderViewer = (() => {
         if (drag.moved < 6) {           // tap ou double-tap
           const now = performance.now(), r = el.getBoundingClientRect();
           if (now - lastTap < 320) { zoomAt(e.clientX - r.left, e.clientY - r.top, 2.2, 500); lastTap = 0; }
-          else { lastTap = now; el.dispatchEvent(new CustomEvent('v-tap')); }
+          else { lastTap = now; el.dispatchEvent(new CustomEvent('v-tap', { bubbles: true })); }
         } else if (performance.now() - drag.t < 80 && !reducedMotion()) inertia = { vx: drag.vx, vy: drag.vy };
         drag = null;
       }
@@ -202,7 +203,7 @@ window.RenderViewer = (() => {
       const r = el.getBoundingClientRect();
       anim = null; inertia = null;
       zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-clamp(e.deltaY, -120, 120) * (e.deltaMode ? .05 : .0022)));
-      el.dispatchEvent(new CustomEvent('v-interact'));
+      el.dispatchEvent(new CustomEvent('v-interact', { bubbles: true }));
     }, { passive: false });
     canvas.tabIndex = 0;
     canvas.addEventListener('keydown', e => {
@@ -244,7 +245,7 @@ window.RenderViewer = (() => {
       get size() { return { w: cw, h: ch }; },
       // position écran (CSS, relative au conteneur) d'un point de l'image donné en fraction (u, v)
       project(u, v) { return { x: (u * W - cx) * s + cw / 2, y: (v * H - cy) * s + ch / 2 }; },
-      home(ms = 900, done) { animateTo(W / 2, H / 2, homeScale(), ms, done); },
+      home(ms = 900, done) { animateTo(W * homeU(), H / 2, homeScale(), ms, done); },
       // image entière (cadrage identique à la dernière image de la vidéo d'arrivée)
       full(ms = 0, done) { animateTo(W / 2, H / 2, minScale(), ms, done); },
       atMin() { return Math.abs(s - minScale()) < 1e-6; },
@@ -252,6 +253,23 @@ window.RenderViewer = (() => {
       focus(u, v, { zoom = 2, offset = [0, 0], ms = 900 } = {}) {
         const sc = Math.max(minScale() * zoom, s);
         animateTo(u * W - offset[0] / sc, v * H - offset[1] / sc, sc, ms);
+      },
+      // cadre une liste de points (u, v) dans la zone libre de l'écran ; box = marges occupées [haut, droite, bas, gauche] en px
+      frame(pts, { box = [0, 0, 0, 0], max = 1, ms = 900, done } = {}) {
+        const xs = pts.map(p => p[0] * W), ys = pts.map(p => p[1] * H);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const fw = Math.max(80, cw - box[1] - box[3]), fh = Math.max(80, ch - box[0] - box[2]);
+        const sc = clamp(Math.min(fw / Math.max(1, x1 - x0), fh / Math.max(1, y1 - y0)), minScale() * minK(), Math.min(max, maxScale()));
+        const ox = (box[3] - box[1]) / 2, oy = (box[0] - box[2]) / 2;
+        animateTo((x0 + x1) / 2 - ox / sc, (y0 + y1) / 2 - oy / sc, sc, ms, done);
+        return sc;
+      },
+      // ramène la vue dans ses limites normales (après la fermeture d'une fiche)
+      settle(ms = 500) { animateTo(cx, cy, Math.max(s, minScale()), ms); },
+      // survol : va de a à b (u, v) à l'échelle sc ; step(t) suit l'avancement
+      glide(a, b, sc, { offset = [0, 0], ms = 4000, step, done } = {}) {
+        const at = p => [p[0] * W - offset[0] / sc, p[1] * H - offset[1] / sc];
+        animateTo(...at(a), sc, 900, () => { animateTo(...at(b), sc, ms, done); if (anim) anim.step = step; });
       },
       zoomBy(k, ms = 400) { zoomAt(cw / 2, ch / 2, k, ms); },
       redraw() { dirty = true; }
