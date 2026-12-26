@@ -21,6 +21,7 @@
 <link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/rendu/oblique/meta.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/trous.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -153,6 +154,7 @@
   <a class="pnav-brand" href="#carte" data-scroll><span>Golf du Parc du Tremblay</span></a>
   <ul class="pnav-links">
     <li><a href="#t-jouer" data-scroll>Jouer</a></li>
+    <li><a href="#trous" data-scroll>Les 9 trous</a></li>
     <li><a href="#espaces" data-scroll>Le golf</a></li>
     <li><a href="#tarifs" data-scroll>Tarifs</a></li>
     <li><a href="#cours" data-scroll>Cours</a></li>
@@ -227,11 +229,18 @@
 </section>
 
 <!-- Les 9 trous : aussi la source des fiches de la vue 3D -->
-<section id="trous" class="block split" aria-labelledby="t-trous">
-  <div>
+<section id="trous" class="block" aria-labelledby="t-trous">
+  <div class="ft-intro">
     <p class="eyebrow rv">Parcours compact</p>
     <h2 id="t-trous" class="h2 rv">Les neuf trous, <em>un par un</em></h2>
-    <p class="lead rv">928 mètres, par 27 : neuf par 3, de 52 à 202 mètres. Choisissez un trou pour le voir du ciel, du départ au green.</p>
+    <p class="lead rv">928 mètres, par 27 : neuf par 3, de 52 à 202 mètres. Choisissez un trou pour voir son dessin, ses distances et son green.</p>
+  </div>
+  <div id="fiche-nav" class="ft-nav" role="group" aria-label="Choisir un trou"></div>
+  <div id="fiche-trou" class="ft" aria-live="polite"></div>
+  <p class="note ft-src">Dessins 3D réalisés d'après la photo aérienne et le relevé laser de l'IGN et les tracés OpenStreetMap. Mesures des greens prises sur la photo aérienne, à 1 mètre près environ. L'aspect des arbres est illustratif, et quelques arbres qui cachaient les départs ont été retirés. Le drapeau change de place selon les jours.</p>
+  <div class="split ft-table">
+  <div>
+    <p class="lead rv">Le parcours en un coup d'œil. « Voir » vous emmène au-dessus du trou, sur la vue du ciel.</p>
     <p class="note rv">Longueurs depuis les départs jaunes et ordre de difficulté : <a href="https://www.golf-parc-tremblay.fr/wp-content/uploads/sites/50/2021/05/Carte-score-9t-compact-parc-du-tremblay.pdf" target="_blank" rel="noopener">carte de score officielle du golf</a>. Tracés © contributeurs OpenStreetMap, vérifiés sur la photo aérienne.</p>
   </div>
   <table class="hours-table big holes-table rv">
@@ -250,6 +259,7 @@
     </tbody>
     <tfoot><tr><td>Total</td><td>27</td><td>928 m</td><td></td><td></td></tr></tfoot>
   </table>
+  </div>
 </section>
 
 <!-- Les espaces : aussi la source des fiches de la vue 3D -->
@@ -474,5 +484,7 @@
 <script src="js/data.js"></script>
 <script src="js/viewer.js"></script>
 <script src="js/app.js"></script>
+<script src="js/trous-data.js"></script>
+<script src="js/trous.js"></script>
 </body>
 </html>

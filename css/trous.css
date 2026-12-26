@@ -1,0 +1,59 @@
+/* Fiches des 9 trous */
+.ft-intro{max-width:760px}
+.ft-nav{scroll-margin-top:90px;display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 34px}
+.ft-nav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(29,42,34,.3);color:var(--ink);font:500 17px/1 "Outfit",sans-serif;transition:background .25s,color .25s,border-color .25s}
+.ft-nav button:hover{border-color:var(--ink)}
+.ft-nav button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.ft{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,300px);gap:30px;align-items:start;background:#fbf8f2;border-radius:6px;padding:34px 32px;color:var(--ink)}
+.ft p{margin:0}
+.ft-j{background:#f7c50c}.ft-b{background:#1c4fd0}.ft-r{background:#d3202a}.ft-nuit{background:#1d2a22}
+.ft-tete{display:flex;align-items:center;gap:18px}
+.ft-tete b{font:500 118px/.8 "Outfit",sans-serif;color:var(--green)}
+.ft-tete p{font:500 26px/1.15 "Outfit",sans-serif}
+.ft-tete small{display:block;margin-top:4px;font:400 14px/1.3 "Inter Tight",sans-serif;color:var(--ink-2)}
+.ft ul{list-style:none;margin:28px 0 18px;padding:0;border-bottom:1px solid var(--rule)}
+.ft li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--rule);font-size:15px}
+.ft li i{width:20px;height:20px;border-radius:50%;box-shadow:inset -3px -4px 6px rgba(0,0,0,.3)}
+.ft li strong{margin-left:auto;font:500 26px/1 "Outfit",sans-serif;white-space:nowrap}
+.ft .ft-mot{color:var(--ink-2)}
+.ft .ft-conf{margin-top:12px;padding:8px 12px;border:1px dashed rgba(29,42,34,.35);border-radius:8px;font-size:13.5px;color:var(--ink-2)}
+.ft-3d{margin-top:20px;min-height:46px;padding:0 20px;border-radius:99px;font-weight:600;font-size:15px}
+.ft-scene{display:flex;justify-content:center;align-items:center;min-height:760px;padding:0 64px}
+.ft-img{position:relative;flex:none;width:min(100%,calc(760px*var(--w)/var(--h)));aspect-ratio:var(--w)/var(--h)}
+.ft-img img{display:block;width:100%;height:100%}
+.ft-img svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ft-img svg *{vector-effect:non-scaling-stroke;fill:none}
+.ft-arc{stroke:#fff;stroke-width:2;stroke-dasharray:7 5}
+.ft-fil{stroke:var(--ink);stroke-width:1.4}
+.ft-m{position:absolute;transform:translate(-50%,-50%);padding:4px 9px;border-radius:99px;background:#fff;font:600 13px/1 "Inter Tight",sans-serif;white-space:nowrap}
+.ft-pt{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ft-et{position:absolute;display:flex;transform:translateY(-50%);border-radius:5px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.3);font:500 17px/1 "Outfit",sans-serif;color:#fff}
+.ft-et>span{padding:7px 9px}.ft-et .ft-j{color:#221a00}
+.ft-et .ft-multi{display:flex;padding:0}.ft-multi i{width:7px}
+.ft-cote{display:grid;gap:14px;justify-items:center;text-align:center}
+.ft-rond{position:relative;width:min(100%,300px);aspect-ratio:1}
+.ft-rond img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 14px 34px -14px rgba(29,42,34,.5)}
+.ft-rond svg{position:absolute;inset:0;width:100%;height:100%}
+.ft-rond path{stroke:#fff;stroke-width:.7;fill:none}
+.ft-rond text{font:600 7.5px "Inter Tight",sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff;stroke:#12301f;stroke-width:2.2px;paint-order:stroke;stroke-linejoin:round}
+.ft-green{font-size:16px}
+.ft .ft-aide{font-size:13.5px;color:var(--ink-2)}
+.ft-nord{width:104px;height:104px;stroke:none}
+.ft-nord circle{fill:none;stroke:rgba(29,42,34,.25);stroke-width:2}
+.ft-nord .n{fill:#d3202a}.ft-nord .s{fill:#4d5a50}
+.ft-nord text{font:600 13px "Inter Tight",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.ft-src{max-width:74em}
+.ft-table{margin-top:56px}
+html:not(.js) .ft,html:not(.js) .ft-nav{display:none}
+@media (max-width:1079px){
+  .ft{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ft-scene{grid-column:1/-1;grid-row:2;min-height:0}
+}
+@media (max-width:640px){
+  .ft-nav{gap:4px;justify-content:space-between;flex-wrap:nowrap}
+  .ft-nav button{flex:1;width:auto;max-width:44px;border-radius:14px}
+  .ft{grid-template-columns:minmax(0,1fr);padding:24px 16px}
+  .ft-scene{grid-row:auto;padding:0 52px}
+  .ft-tete b{font-size:96px}
+  .ft-et{font-size:15px}.ft-et>span{padding:6px 7px}
+}

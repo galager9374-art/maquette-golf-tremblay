@@ -283,6 +283,12 @@
     }
     const all = document.createElement('button');
     all.type = 'button'; all.className = 'btn-line'; all.textContent = 'Le parcours';
+    if (window.__fiche) {
+      const card = document.createElement('button');
+      card.type = 'button'; card.className = 'btn-line'; card.textContent = 'Distances et green';
+      card.addEventListener('click', () => { window.__fiche(h.n); closeSheet(); scrollToEl($('#fiche-nav')); });
+      cta.append(card);
+    }
     all.addEventListener('click', () => openSpace(spaces.findIndex(s => s.id === 'neuf-trous')));
     cta.append(all);
     sheetBody.scrollTop = 0;
